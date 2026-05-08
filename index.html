@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>桜タイマー｜社労士試験対策</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Josefin+Sans:wght@100;300;600&display=swap');
+
+:root {
+–sakura-pale: #fff0f5;
+–sakura-light: #ffd6e7;
+–sakura-mid: #ffb3cc;
+–sakura-pink: #ff85a1;
+–sakura-deep: #e8446a;
+–sakura-dark: #c0304f;
+–petal-1: #ffe4ee;
+–petal-2: #ffc8dd;
+–text-main: #5a2a3a;
+–text-sub: #9e6070;
+–white: #ffffff;
+–shadow: rgba(200, 80, 120, 0.15);
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+font-family: ‘Noto Serif JP’, serif;
+background: var(–sakura-pale);
+min-height: 100vh;
+min-height: 100dvh;
+display: flex;
+flex-direction: column;
+align-items: center;
+overflow-x: hidden;
+position: relative;
+}
+
+/* 背景 */
+.bg-petals {
+position: fixed;
+inset: 0;
+pointer-events: none;
+overflow: hidden;
+z-index: 0;
+}
+
+.petal {
+position: absolute;
+width: 18px;
+height: 18px;
+opacity: 0;
+animation: fall linear infinite;
+}
+
+.petal svg { width: 100%; height: 100%; }
+
+@keyframes fall {
+0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+10% { opacity: 0.7; }
+90% { opacity: 0.4; }
+100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+/* メインコンテナ */
+.container {
+position: relative;
+z-index: 1;
+width: 100%;
+max-width: 430px;
+min-height: 100vh;
+min-height: 100dvh;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0 0 40px;
+}
+
+/* ヘッダー */
+.header {
+width: 100%;
+text-align: center;
+padding: 36px 20px 12px;
+background: linear-gradient(180deg, rgba(255,224,235,0.9) 0%, transparent 100%);
+}
+
+.header-sub {
+font-family: ‘Josefin Sans’, sans-serif;
+font-weight: 100;
+font-size: 11px;
+letter-spacing: 0.3em;
+color: var(–sakura-pink);
+text-transform: uppercase;
+margin-bottom: 6px;
+}
+
+.header-title {
+font-size: 22px;
+font-weight: 300;
+color: var(–text-main);
+letter-spacing: 0.15em;
+}
+
+.header-title span {
+color: var(–sakura-deep);
+}
+
+/* タイマーカード */
+.timer-card {
+margin: 20px 16px 0;
+width: calc(100% - 32px);
+background: linear-gradient(145deg, #ffffff 0%, #fff5f8 100%);
+border-radius: 28px;
+box-shadow: 0 8px 32px var(–shadow), 0 2px 8px rgba(255,133,161,0.1);
+padding: 28px 24px 24px;
+border: 1px solid rgba(255,182,203,0.3);
+position: relative;
+overflow: hidden;
+}
+
+.timer-card::before {
+content: ‘’;
+position: absolute;
+top: -2px; left: -2px; right: -2px; bottom: -2px;
+border-radius: 30px;
+background: linear-gradient(135deg, rgba(255,133,161,0.2), transparent 60%);
+pointer-events: none;
+}
+
+/* タイマー表示 */
+.timer-display-wrap {
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+margin-bottom: 8px;
+}
+
+.timer-ring {
+position: relative;
+width: 220px;
+height: 220px;
+}
+
+.timer-svg {
+transform: rotate(-90deg);
+width: 220px;
+height: 220px;
+}
+
+.ring-bg {
+fill: none;
+stroke: var(–sakura-light);
+stroke-width: 8;
+}
+
+.ring-progress {
+fill: none;
+stroke: url(#ringGrad);
+stroke-width: 8;
+stroke-linecap: round;
+stroke-dasharray: 628;
+stroke-dashoffset: 0;
+transition: stroke-dashoffset 0.5s ease, stroke 0.3s;
+}
+
+.timer-center {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+
+.timer-time {
+font-family: ‘Josefin Sans’, sans-serif;
+font-weight: 300;
+font-size: 64px;
+letter-spacing: -0.02em;
+color: var(–text-main);
+line-height: 1;
+transition: color 0.3s;
+}
+
+.timer-time.urgent {
+color: var(–sakura-deep);
+animation: shake 0.4s ease-in-out infinite;
+}
+
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+20% { transform: translateX(-4px); }
+40% { transform: translateX(4px); }
+60% { transform: translateX(-3px); }
+80% { transform: translateX(3px); }
+}
+
+.timer-label {
+font-size: 11px;
+font-weight: 300;
+color: var(–text-sub);
+letter-spacing: 0.25em;
+margin-top: 4px;
+font-family: ‘Josefin Sans’, sans-serif;
+}
+
+/* カウント表示 */
+.session-info {
+text-align: center;
+margin-bottom: 20px;
+}
+
+.session-count {
+font-family: ‘Josefin Sans’, sans-serif;
+font-size: 13px;
+font-weight: 300;
+color: var(–text-sub);
+letter-spacing: 0.2em;
+}
+
+.session-count span {
+color: var(–sakura-deep);
+font-weight: 600;
+font-size: 16px;
+}
+
+/* 時間選択ボタン */
+.time-select {
+display: flex;
+gap: 8px;
+margin-bottom: 16px;
+}
+
+.time-btn {
+flex: 1;
+padding: 12px 4px;
+border-radius: 14px;
+border: 2px solid var(–sakura-mid);
+background: var(–white);
+font-family: ‘Josefin Sans’, sans-serif;
+font-size: 14px;
+font-weight: 300;
+letter-spacing: 0.1em;
+color: var(–text-sub);
+cursor: pointer;
+transition: all 0.2s;
+}
+
+.time-btn.active {
+background: linear-gradient(135deg, var(–sakura-pink), var(–sakura-deep));
+border-color: transparent;
+color: var(–white);
+box-shadow: 0 4px 16px rgba(232,68,106,0.35);
+font-weight: 600;
+}
+
+.time-btn:not(.active):active {
+background: var(–sakura-pale);
+transform: scale(0.97);
+}
+
+/* カスタム時間入力 */
+.custom-input-wrap {
+display: none;
+align-items: center;
+gap: 8px;
+margin-bottom: 16px;
+background: var(–sakura-pale);
+border-radius: 14px;
+padding: 10px 16px;
+border: 1.5px solid var(–sakura-mid);
+}
+
+.custom-input-wrap.show { display: flex; }
+
+.custom-input-wrap label {
+font-size: 13px;
+color: var(–text-sub);
+white-space: nowrap;
+font-family: ‘Josefin Sans’, sans-serif;
+letter-spacing: 0.1em;
+}
+
+.custom-input {
+flex: 1;
+border: none;
+background: transparent;
+font-family: ‘Josefin Sans’, sans-serif;
+font-size: 20px;
+font-weight: 300;
+color: var(–text-main);
+text-align: right;
+outline: none;
+width: 60px;
+}
+
+/* モード切替 */
+.mode-toggle {
+display: flex;
+gap: 0;
+margin-bottom: 20px;
+background: var(–sakura-pale);
+border-radius: 14px;
+padding: 4px;
+border: 1.5px solid var(–sakura-light);
+}
+
+.mode-btn {
+flex: 1;
+padding: 10px 8px;
+border-radius: 10px;
+border: none;
+background: transparent;
+font-family: ‘Noto Serif JP’, serif;
+font-size: 13px;
+color: var(–text-sub);
+cursor: pointer;
+transition: all 0.2s;
+letter-spacing: 0.05em;
+}
+
+.mode-btn.active {
+background: var(–white);
+color: var(–sakura-deep);
+box-shadow: 0 2px 10px var(–shadow);
+font-weight: 700;
+}
+
+/* メインボタン */
+.main-btn {
+width: 100%;
+padding: 18px;
+border-radius: 18px;
+border: none;
+background: linear-gradient(135deg, var(–sakura-pink) 0%, var(–sakura-deep) 100%);
+font-family: ‘Noto Serif JP’, serif;
+font-size: 18px;
+font-weight: 700;
+color: var(–white);
+cursor: pointer;
+box-shadow: 0 6px 24px rgba(232,68,106,0.4);
+transition: all 0.18s;
+letter-spacing: 0.15em;
+margin-bottom: 12px;
+position: relative;
+overflow: hidden;
+}
+
+.main-btn::after {
+content: ‘’;
+position: absolute;
+inset: 0;
+background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+border-radius: 18px;
+}
+
+.main-btn:active {
+transform: scale(0.97);
+box-shadow: 0 3px 12px rgba(232,68,106,0.3);
+}
+
+.main-btn.pause-mode {
+background: linear-gradient(135deg, #ffb3c6, var(–sakura-pink));
+}
+
+.reset-btn {
+width: 100%;
+padding: 14px;
+border-radius: 14px;
+border: 2px solid var(–sakura-mid);
+background: transparent;
+font-family: ‘Noto Serif JP’, serif;
+font-size: 15px;
+color: var(–text-sub);
+cursor: pointer;
+transition: all 0.18s;
+letter-spacing: 0.1em;
+}
+
+.reset-btn:active {
+background: var(–sakura-pale);
+transform: scale(0.97);
+}
+
+/* 完了ログ */
+.log-section {
+margin: 20px 16px 0;
+width: calc(100% - 32px);
+}
+
+.log-title {
+font-size: 12px;
+font-family: ‘Josefin Sans’, sans-serif;
+font-weight: 300;
+letter-spacing: 0.25em;
+color: var(–sakura-pink);
+text-transform: uppercase;
+margin-bottom: 10px;
+padding-left: 4px;
+}
+
+.log-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+max-height: 180px;
+overflow-y: auto;
+}
+
+.log-item {
+background: var(–white);
+border-radius: 10px;
+padding: 8px 14px;
+font-size: 12px;
+color: var(–text-sub);
+font-family: ‘Josefin Sans’, sans-serif;
+font-weight: 300;
+display: flex;
+justify-content: space-between;
+letter-spacing: 0.05em;
+border: 1px solid var(–sakura-light);
+animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(-8px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.log-item .log-time { color: var(–sakura-deep); font-weight: 600; }
+
+/* 桜吹雪エフェクト（完了時） */
+.burst-container {
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 100;
+display: none;
+}
+
+.burst-container.active { display: block; }
+
+.burst-petal {
+position: absolute;
+width: 14px;
+height: 14px;
+animation: burst 1s ease-out forwards;
+opacity: 0;
+}
+
+@keyframes burst {
+0% { transform: translate(0,0) scale(0) rotate(0deg); opacity: 1; }
+100% { transform: translate(var(–bx), var(–by)) scale(1) rotate(var(–br)); opacity: 0; }
+}
+
+/* 装飾 */
+.deco-line {
+width: 60px;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–sakura-mid), transparent);
+margin: 0 auto 8px;
+}
+
+/* スクロールバー */
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-track { background: transparent; }
+.log-list::-webkit-scrollbar-thumb { background: var(–sakura-mid); border-radius: 4px; }
+</style>
+
+</head>
+<body>
+
+<!-- 背景の花びら -->
+
+<div class="bg-petals" id="bgPetals"></div>
+
+<!-- バースト -->
+
+<div class="burst-container" id="burst"></div>
+
+<div class="container">
+  <!-- ヘッダー -->
+  <div class="header">
+    <div class="header-sub">Sharoushi Exam</div>
+    <div class="header-title">🌸 <span>桜</span>タイマー</div>
+    <div class="deco-line" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- メインカード -->
+
+  <div class="timer-card">
+    <!-- リング＋時間 -->
+    <div class="timer-display-wrap">
+      <div class="timer-ring">
+        <svg class="timer-svg" viewBox="0 0 220 220">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffb3cc"/>
+              <stop offset="100%" stop-color="#e8446a"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="110" cy="110" r="100"/>
+          <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-time" id="timerDisplay">30</div>
+          <div class="timer-label" id="timerLabel">SEC</div>
+        </div>
+      </div>
+    </div>
+
+```
+<!-- セッション情報 -->
+<div class="session-info">
+  <div class="session-count">
+    問題 <span id="sessionCount">0</span> 問完了
+  </div>
+</div>
+
+<!-- 時間選択 -->
+<div class="time-select">
+  <button class="time-btn active" data-sec="30" onclick="selectTime(30, this)">30秒</button>
+  <button class="time-btn" data-sec="180" onclick="selectTime(180, this)">3分</button>
+  <button class="time-btn" data-sec="custom" onclick="selectTime('custom', this)">カスタム</button>
+</div>
+
+<!-- カスタム入力 -->
+<div class="custom-input-wrap" id="customWrap">
+  <label>秒数</label>
+  <input class="custom-input" id="customInput" type="number" min="5" max="3600" value="60" inputmode="numeric">
+  <label>秒</label>
+</div>
+
+<!-- モード -->
+<div class="mode-toggle">
+  <button class="mode-btn active" id="modeAuto" onclick="setMode('auto')">🔄 自動モード</button>
+  <button class="mode-btn" id="modeManual" onclick="setMode('manual')">✋ 手動モード</button>
+</div>
+
+<!-- ボタン -->
+<button class="main-btn" id="mainBtn" onclick="handleMainBtn()">▶ スタート</button>
+<button class="reset-btn" onclick="resetTimer()">↺ リセット</button>
+```
+
+  </div>
+
+  <!-- ログ -->
+
+  <div class="log-section">
+    <div class="log-title">✦ 完了ログ</div>
+    <div class="log-list" id="logList">
+      <div style="text-align:center;color:var(--sakura-pink);font-size:13px;padding:12px;font-family:'Josefin Sans',sans-serif;font-weight:300;letter-spacing:0.2em;">
+        まだ記録がありません
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 状態 =====
+let totalSeconds = 30;
+let currentSeconds = 30;
+let isRunning = false;
+let isPaused = false;
+let timerInterval = null;
+let mode = 'auto'; // 'auto' | 'manual'
+let sessionCount = 0;
+let isCustom = false;
+const CIRCUMFERENCE = 2 * Math.PI * 100; // ≈628
+
+// ===== Web Audio API (iOS対応) =====
+let audioCtx = null;
+let audioUnlocked = false;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return audioCtx;
+}
+
+// iOSのサイレントモード・自動停止を回避するアンロック処理
+// 無音バッファを再生してAudioContextをrunning状態にする
+function unlockAudio() {
+  if (audioUnlocked) return Promise.resolve();
+  const ctx = getAudioCtx();
+  return new Promise(resolve => {
+    if (ctx.state === 'running') {
+      audioUnlocked = true;
+      resolve();
+      return;
+    }
+    // 無音バッファを作成して再生（iOS Safari必須の儀式）
+    const buf = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
+    src.onended = () => {
+      ctx.resume().then(() => {
+        audioUnlocked = true;
+        resolve();
+      });
+    };
+    // resume()も同時に呼ぶ（二重保険）
+    ctx.resume().then(() => {
+      audioUnlocked = true;
+      resolve();
+    });
+  });
+}
+
+function playBeep(freq, duration, gain = 0.4, type = 'sine') {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    osc.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gainNode.gain.setValueAtTime(gain, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playCountBeep() {
+  // 時報風: 短いピッ (880Hz, 正弦波)
+  playBeep(880, 0.12, 0.45, 'sine');
+}
+
+function playAlarm() {
+  // ピピピー！ 3回連続 + 長め
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const times = [0, 0.16, 0.32, 0.52];
+    const freqs = [1046, 1046, 1046, 1318];
+    const durs  = [0.12, 0.12, 0.12, 0.4];
+    times.forEach((t, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freqs[i], ctx.currentTime + t);
+      g.gain.setValueAtTime(0.3, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + durs[i]);
+      osc.start(ctx.currentTime + t);
+      osc.stop(ctx.currentTime + t + durs[i]);
+    });
+  } catch(e) {}
+}
+
+// ===== 花びら背景 =====
+function initBgPetals() {
+  const container = document.getElementById('bgPetals');
+  const svg = `<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><ellipse cx="10" cy="6" rx="4.5" ry="6" fill="currentColor" opacity="0.6"/></svg>`;
+  const colors = ['#ffc0d0', '#ffaac0', '#ff85a1', '#ffd6e7'];
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.color = colors[Math.floor(Math.random() * colors.length)];
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    p.innerHTML = svg;
+    container.appendChild(p);
+  }
+}
+
+// ===== バースト演出 =====
+function triggerBurst() {
+  const container = document.getElementById('burst');
+  container.innerHTML = '';
+  container.classList.add('active');
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const svg = `<svg viewBox="0 0 14 14"><ellipse cx="7" cy="4" rx="3.5" ry="5" fill="#ff85a1" opacity="0.8"/></svg>`;
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'burst-petal';
+    const angle = (i / 18) * Math.PI * 2;
+    const dist = 80 + Math.random() * 120;
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    p.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--by', Math.sin(angle) * dist + 'px');
+    p.style.setProperty('--br', (Math.random() * 360) + 'deg');
+    p.style.animationDelay = (Math.random() * 0.2) + 's';
+    p.innerHTML = svg;
+    container.appendChild(p);
+  }
+  setTimeout(() => {
+    container.classList.remove('active');
+    container.innerHTML = '';
+  }, 1400);
+}
+
+// ===== 表示更新 =====
+function updateDisplay() {
+  const el = document.getElementById('timerDisplay');
+  const label = document.getElementById('timerLabel');
+  const ring = document.getElementById('ringProgress');
+
+  // 時間フォーマット
+  if (totalSeconds >= 60) {
+    const m = Math.floor(currentSeconds / 60);
+    const s = currentSeconds % 60;
+    el.textContent = m + ':' + String(s).padStart(2, '0');
+    label.textContent = 'MIN';
+  } else {
+    el.textContent = currentSeconds;
+    label.textContent = 'SEC';
+  }
+
+  // リング
+  const progress = totalSeconds > 0 ? currentSeconds / totalSeconds : 0;
+  const offset = CIRCUMFERENCE * (1 - progress);
+  ring.style.strokeDashoffset = offset;
+
+  // 残り5秒演出
+  if (currentSeconds <= 5 && currentSeconds > 0 && isRunning) {
+    el.classList.add('urgent');
+  } else {
+    el.classList.remove('urgent');
+  }
+}
+
+// ===== タイマーロジック =====
+let lastBeepSec = -1;
+
+function tick() {
+  if (currentSeconds > 0) {
+    // 残り5〜1秒でピッ
+    if (currentSeconds <= 5 && currentSeconds !== lastBeepSec) {
+      lastBeepSec = currentSeconds;
+      playCountBeep();
+    }
+    currentSeconds--;
+    updateDisplay();
+  } else {
+    // 0秒到達
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+    document.getElementById('timerDisplay').classList.remove('urgent');
+    playAlarm();
+    triggerBurst();
+    addLog();
+    sessionCount++;
+    document.getElementById('sessionCount').textContent = sessionCount;
+
+    if (mode === 'auto') {
+      setTimeout(() => {
+        currentSeconds = totalSeconds;
+        lastBeepSec = -1;
+        updateDisplay();
+        startTimer();
+      }, 1200);
+      document.getElementById('mainBtn').textContent = '⏸ 一時停止';
+      document.getElementById('mainBtn').classList.add('pause-mode');
+    } else {
+      isPaused = false;
+      document.getElementById('mainBtn').textContent = '▶ スタート';
+      document.getElementById('mainBtn').classList.remove('pause-mode');
+    }
+  }
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  isRunning = true;
+  isPaused = false;
+  lastBeepSec = -1;
+  timerInterval = setInterval(tick, 1000);
+  document.getElementById('mainBtn').textContent = '⏸ 一時停止';
+  document.getElementById('mainBtn').classList.add('pause-mode');
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  isRunning = false;
+  isPaused = true;
+  document.getElementById('mainBtn').textContent = '▶ 再開';
+  document.getElementById('mainBtn').classList.remove('pause-mode');
+}
+
+async function handleMainBtn() {
+  // iOSでは必ずtouchイベント内でunlockAudioを呼ぶ
+  await unlockAudio();
+  if (isRunning) {
+    pauseTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  isRunning = false;
+  isPaused = false;
+  currentSeconds = totalSeconds;
+  lastBeepSec = -1;
+  document.getElementById('timerDisplay').classList.remove('urgent');
+  document.getElementById('mainBtn').textContent = '▶ スタート';
+  document.getElementById('mainBtn').classList.remove('pause-mode');
+  updateDisplay();
+}
+
+// ===== 時間選択 =====
+function selectTime(sec, btn) {
+  if (isRunning) return;
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const customWrap = document.getElementById('customWrap');
+  if (sec === 'custom') {
+    isCustom = true;
+    customWrap.classList.add('show');
+    const val = parseInt(document.getElementById('customInput').value) || 60;
+    totalSeconds = val;
+    currentSeconds = val;
+  } else {
+    isCustom = false;
+    customWrap.classList.remove('show');
+    totalSeconds = sec;
+    currentSeconds = sec;
+  }
+  updateDisplay();
+}
+
+document.getElementById('customInput').addEventListener('change', function() {
+  if (!isRunning) {
+    const val = Math.max(5, Math.min(3600, parseInt(this.value) || 30));
+    this.value = val;
+    totalSeconds = val;
+    currentSeconds = val;
+    updateDisplay();
+  }
+});
+
+// ===== モード切替 =====
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeAuto').classList.toggle('active', m === 'auto');
+  document.getElementById('modeManual').classList.toggle('active', m === 'manual');
+}
+
+// ===== ログ =====
+function addLog() {
+  const list = document.getElementById('logList');
+  // プレースホルダー削除
+  if (list.querySelector('div')) list.innerHTML = '';
+  const now = new Date();
+  const timeStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+  const dur = totalSeconds >= 60 ? Math.floor(totalSeconds/60) + '分' : totalSeconds + '秒';
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  item.innerHTML = `<span>🌸 ${dur}完了 (${mode === 'auto' ? '自動' : '手動'})</span><span class="log-time">${timeStr}</span>`;
+  list.insertBefore(item, list.firstChild);
+  if (list.children.length > 10) list.removeChild(list.lastChild);
+}
+
+// ===== 初期化 =====
+initBgPetals();
+updateDisplay();
+
+// touchstartで事前アンロック（iOS Safari対策）
+// ページを触った瞬間にAudioContextを起こしておく
+document.addEventListener('touchstart', function onFirstTouch() {
+  unlockAudio();
+  document.removeEventListener('touchstart', onFirstTouch);
+}, { passive: true });
+
+// iOS向け注意バナー（サイレントモード時）
+(function() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIOS) {
+    const banner = document.createElement('div');
+    banner.id = 'ios-banner';
+    banner.style.cssText = `
+      position:fixed; bottom:0; left:0; right:0; z-index:999;
+      background:linear-gradient(135deg,#ffd6e7,#ffb3cc);
+      color:#5a2a3a; font-size:12px; text-align:center;
+      padding:10px 16px 14px; font-family:'Noto Serif JP',serif;
+      letter-spacing:0.05em; border-top:1px solid #ffb3cc;
+    `;
+    banner.textContent = '🔔 音を鳴らすには消音（マナー）モードをオフにしてください';
+    document.body.appendChild(banner);
+    // スタートボタンを押したら非表示
+    document.getElementById('mainBtn').addEventListener('touchstart', () => {
+      setTimeout(() => { banner.style.display = 'none'; }, 2000);
+    }, { once: true });
+  }
+})();
+</script>
+
+</body>
+</html>
